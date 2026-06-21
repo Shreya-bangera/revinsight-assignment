@@ -1,0 +1,6 @@
+analysis_temp.py
+analysis_temp2.py
+analysis_temp3.py
+*.zip
+__pycache__/
+*.pyc

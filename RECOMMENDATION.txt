@@ -1,0 +1,264 @@
+REVINSIGHT APPLICATION - PART 1: RECOMMENDATION & STEP-BY-STEP ANALYSIS
+========================================================================
+
+Submitted by: [Your Name]
+Contact: careers@revinsight.com
+
+========================================================================
+ASSUMPTIONS
+========================================================================
+
+1. All monetary values are in the same unit (assumed: INR Lakhs).
+2. "Sales" column = total store revenue that month; individual sp columns
+   are each salesperson's contribution (they sum to the store total).
+3. A salesperson shows 0 for months they were not employed.
+4. Salary of 3 units/person/month is a fixed cost regardless of sales.
+5. Commission of 5% is paid on the salesperson's individual sales.
+6. Gross Margin formula: 0.50 * Sales - 3 * n_staff - 0.05 * Sales
+   = 0.45 * Sales - 3 * n_staff
+7. Store is in a mall => foot traffic is relatively fixed; extra staff
+   helps convert browsers into buyers and reduces lost sales due to
+   wait times, but with diminishing returns beyond a point.
+8. "Replace her" means hire one new person immediately.
+9. For projections, new hire takes ~6 months to fully ramp up
+   (supported by historical data showing ~62% output in first 6 months
+   vs mature output).
+
+
+========================================================================
+STEP 1: UNDERSTAND THE DATA
+========================================================================
+
+- 81 months of data, 16 unique salesperson IDs (sp1 through sp16).
+- Store was ramping up in months 1-3 (3 staff, then 5, then 7).
+- From month 3 onward, the target headcount is consistently 7.
+- 8 staff appear in 9 months — these are transition/overlap months
+  when a new hire joined before a resignation.
+
+Staff turnover history:
+  sp1:  M1-M66   (66 months, avg 16.5/month)
+  sp2:  M1-M30   (30 months, avg 11.7/month)
+  sp3:  M1-M46   (46 months, avg 19.6/month)
+  sp4:  M2-M35   (34 months, avg 14.3/month)
+  sp5:  M2-M20   (19 months, avg  9.7/month)
+  sp6:  M3-M38   (36 months, avg 13.9/month)
+  sp7:  M3-M57   (55 months, avg 21.2/month)
+  sp8:  M20-M81  (62 months, avg 12.9/month) [STILL ACTIVE]
+  sp9:  M30-M76  (47 months, avg 13.8/month) [RESIGNED - most recent]
+  sp10: M35-M81  (47 months, avg 16.4/month) [STILL ACTIVE]
+  sp11: M38-M62  (25 months, avg 11.3/month)
+  sp12: M46-M81  (36 months, avg 15.5/month) [STILL ACTIVE]
+  sp13: M57-M81  (25 months, avg  8.7/month) [STILL ACTIVE]
+  sp14: M62-M81  (20 months, avg 13.1/month) [STILL ACTIVE]
+  sp15: M66-M81  (16 months, avg  7.2/month) [STILL ACTIVE]
+  sp16: M76-M81  ( 6 months, avg  7.8/month) [STILL ACTIVE]
+
+The resigned person is sp9 (last active month 76). The current
+7 active staff are: sp8, sp10, sp12, sp13, sp14, sp15, sp16.
+
+
+========================================================================
+STEP 2: IDENTIFY THE SEASONAL PATTERN
+========================================================================
+
+Sales follow a clear 9-to-12 month cycle, confirmed by autocorrelation
+analysis (detected period = 12 months from M10 onwards).
+
+Cycle trough months (lowest sales): M9, M15, M21, M27, M33, M39, M45,
+M51, M57, M63, M69, M75, M81 — roughly every 6-9 months.
+
+This is consistent with Indian retail seasonality:
+  - HIGH months: festival/wedding season (Oct-Dec), spring buying,
+    end-of-season sales.
+  - LOW months: post-festival lull, summer heat reducing mall footfall.
+
+Month 81 is currently a trough month (sales = 69.6).
+
+Average sales by cycle position (from mature cycles, M10 onward):
+  Pos 1:  114.4   Pos 2:  90.9    Pos 3:  58.9
+  Pos 4:  125.4   Pos 5:  123.5   Pos 6:  97.3
+  Pos 7:  128.1   Pos 8:  113.0   Pos 9:  66.4
+  Pos 10: 126.6   Pos 11: 125.3   Pos 12: 124.3
+
+
+========================================================================
+STEP 3: PROJECT NEXT 6 MONTHS
+========================================================================
+
+Month 81 = cycle position 9. So next 6 months fall on positions 10-12
+and then 1-3 of the following cycle.
+
+  M82 (pos 10):  126.6
+  M83 (pos 11):  125.3
+  M84 (pos 12):  124.3
+  M85 (pos  1):  114.4
+  M86 (pos  2):   90.9
+  M87 (pos  3):   58.9
+  ─────────────────────
+  Total:          640.4
+
+The next 6 months are ABOVE AVERAGE (positions 10-12 are strong, then
+a mild dip heading into positions 1-3 of the next cycle).
+
+
+========================================================================
+STEP 4: MODEL GROSS MARGIN UNDER THREE SCENARIOS
+========================================================================
+
+GM formula: 0.45 * Sales - 3 * n_staff  (per month)
+
+Key data points from history:
+  - New hire ramp ratio (first 6 months vs mature): 62% avg across all SPs
+  - Mature avg monthly sales per person: 15.87
+  - Incremental store sales from adding an 8th person: ~5.42/month
+    (derived from comparing 7-staff vs 8-staff month averages)
+  - Break-even: new hire must sell > 6.67/month (= 3 / 0.45)
+
+--- SCENARIO A: Keep 7 staff (do NOT replace sp9) ---
+
+  M82: 0.45*126.6 - 21 = 35.96
+  M83: 0.45*125.3 - 21 = 35.41
+  M84: 0.45*124.3 - 21 = 34.91
+  M85: 0.45*114.4 - 21 = 30.48
+  M86: 0.45*90.9  - 21 = 19.91
+  M87: 0.45*58.9  - 21 =  5.49
+  ─────────────────────────────
+  6-month total GM: 162.16
+
+--- SCENARIO B: Hire replacement (8 staff) ---
+
+  Incremental sales from new hire: +5.42/month (historically observed
+  when store runs at 8 staff vs 7)
+
+  M82: 0.45*132.0 - 24 = 35.39
+  M83: 0.45*130.8 - 24 = 34.84
+  M84: 0.45*129.7 - 24 = 34.35
+  M85: 0.45*119.8 - 24 = 29.92
+  M86: 0.45*96.3  - 24 = 19.34
+  M87: 0.45*64.3  - 24 =  4.93
+  ─────────────────────────────
+  6-month total GM: 158.78
+
+--- SCENARIO C: Drop weakest, go to 6 staff ---
+
+  Weakest current staff = sp16 (avg 7.8/month, only 6 months in)
+
+  M82: 0.45*118.8 - 18 = 35.45
+  ...
+  6-month total GM: 159.11
+
+--- COMPARISON ---
+
+  Scenario A (7 staff, no hire):     GM = 162.16  <-- BEST
+  Scenario C (6 staff, drop weakest): GM = 159.11
+  Scenario B (8 staff, hire):         GM = 158.78
+
+  Difference A vs B: +3.38 in favour of NOT replacing.
+
+
+========================================================================
+STEP 5: BREAK-EVEN SENSE CHECK
+========================================================================
+
+For hiring to be worthwhile:
+  Incremental GM from new hire's sales > extra salary cost
+  0.45 * x > 3   =>   x > 6.67/month
+
+The historical new hire average in their first 6 months:
+  sp10: 8.75, sp12: 8.93, sp14: 9.28 — all above 6.67.
+
+So individually, a new hire CAN pay for themselves.
+The reason Scenario B still loses to Scenario A is that in a fixed-
+traffic mall environment, much of the new hire's sales displace sales
+from existing staff rather than generate truly new revenue.
+The observed incremental store-level uplift (+5.42/month) is smaller
+than an individual SP's output (~9.8/month) because existing staff
+partially absorb the same customers.
+
+Margin impact of replacing:
+  Extra revenue: 5.42 * 6 = 32.5 over 6 months
+  Extra salary:  3 * 6    = 18.0
+  Extra commission: 0.05 * 5.42 * 6 = 1.63
+  Net: 32.5*0.45 - 18 = 14.6 - 18 = -3.4  (loss of 3.4 vs not hiring)
+
+
+========================================================================
+STEP 6: OPTIMAL HEADCOUNT ANALYSIS
+========================================================================
+
+Using historical averages:
+  7 staff → avg sales 104.6/month → monthly GM = 26.06  (BEST)
+  8 staff → avg sales 110.0/month → monthly GM = 25.50
+  6 staff → est sales  89.6/month → monthly GM = 22.34
+  9 staff → est sales 115.4/month → monthly GM = 24.94
+
+The 7-person rule is confirmed optimal. The marginal revenue from an
+8th person (~5.4/month) does not cover the marginal salary cost (3.0)
+plus the commission cost (0.05 * 5.4 = 0.27) = total cost 3.27.
+Net marginal GM = 0.45 * 5.4 - 3.0 = 2.43 - 3.0 = -0.57 (negative).
+
+
+========================================================================
+RECOMMENDATION
+========================================================================
+
+QUESTION 1: Do you need to replace the resigned salesperson (sp9)?
+
+  SHORT ANSWER: No, not immediately.
+
+  REASONING:
+  - Keeping 7 staff yields a 6-month GM of 162.16 — which is 3.38
+    higher than hiring an 8th person (158.78).
+  - The fundamental reason: in a fixed-footfall mall store, the 8th
+    person adds ~5.4 in store sales but costs 3.27 (salary + commission
+    on incremental sales). This nets only +2.43 in GM per month vs the
+    3.0 salary cost — a small net loss of 0.57/month.
+  - HOWEVER: if you are concerned about service quality during peak
+    months (M82-M84 are strong), or if existing staff are being
+    overstretched, the service-quality risk warrants consideration.
+    The financial cost of hiring is small (3.38 over 6 months).
+
+  NUANCE:
+  - If a candidate who has previously demonstrated > 6.67/month in
+    a comparable store is available, hire them — the break-even is low.
+  - If you expect the store's overall sales trajectory to grow
+    (the data does show a gradual upward trend from cycle to cycle),
+    hiring proactively is reasonable.
+
+QUESTION 2: Should you continue the "always maintain 7 staff" rule?
+
+  YES, 7 is the optimal headcount. The data clearly shows:
+  - 7 staff consistently produces the highest monthly GM.
+  - Going to 8 is marginally loss-making on a pure GM basis.
+  - Going to 6 would reduce GM by ~3.72/month.
+
+  IMPROVED RULE-OF-THUMB:
+  Instead of "always replace when someone leaves," use:
+
+  HIRE if expected monthly sales for new hire > 6.67
+    (i.e., roughly, if total store sales are trending > 95/month)
+  WAIT if you are in or approaching a seasonal trough
+    (low-sales months — hiring during a trough means paying 3 salary
+    while the new hire earns < 5 commission, net loss for 1-2 months).
+  
+  SEASONAL TIMING RULE: Time new hires to join 1-2 months BEFORE a
+  peak cycle. This allows ramp-up to coincide with high-traffic months,
+  maximising the return on the salary cost.
+
+
+========================================================================
+SUMMARY TABLE
+========================================================================
+
+  Scenario              6m Projected GM   Delta vs A
+  --------------------- ---------------- ----------
+  A: Keep 7 (no hire)       162.16          base
+  B: Hire replacement        158.78         -3.38
+  C: Drop to 6               159.11         -3.05
+
+  Optimal headcount: 7
+  Break-even new hire sales: > 6.67/month
+  Historical new hire first-6m avg: ~9.0/month
+  Hire threshold (store-level): incremental store sales > 6.67/month
+
+========================================================================
